@@ -5,7 +5,9 @@ namespace MocaBonita\tools\eloquent;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * Main class of the MocaBonita DatabaseFacade
+ * Static facade for the $wpdb based connection (MbDatabaseManager).
+ *
+ * Example: MbDatabase::table('wp_options')->where('option_name', 'siteurl')->first();
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

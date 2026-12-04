@@ -5,7 +5,9 @@ namespace MocaBonita\tools;
 use MocaBonita\MocaBonita;
 
 /**
- * Main class of the MocaBonita Page Structure
+ * Base class to organize a page's configuration in its own class.
+ *
+ * Implement structure(MbPage $mbPage) and register it with MocaBonita::addMbPageStructure($pageName, $structure).
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

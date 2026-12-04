@@ -13,7 +13,11 @@ use MocaBonita\tools\validation\MbValidation;
 use Illuminate\Support\Arr;
 
 /**
- * Main class of the MocaBonita Model
+ * Base Eloquent model of MocaBonita.
+ *
+ * Adds optional WordPress table prefix ($wordpressPrefix), validation before save (override validation()),
+ * and schema helpers (createSchema/updateSchema + createSchemaModel/updateSchemaModel/dropSchemaModel) meant to
+ * be called from the plugin's activation/deactivation/uninstall callbacks.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

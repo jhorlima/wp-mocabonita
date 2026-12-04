@@ -12,7 +12,10 @@ use Illuminate\Database\QueryException;
 use MocaBonita\tools\MbSingleton;
 
 /**
- * Main class of the MocaBonita DatabaseManager
+ * Eloquent connection implemented on top of WordPress' $wpdb.
+ *
+ * Lets Eloquent models and the query builder run without opening a second database connection. The schema
+ * builder is not available on this connection (see MbMigration).
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

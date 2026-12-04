@@ -6,7 +6,7 @@ use Illuminate\Database\ConnectionResolverInterface;
 use MocaBonita\tools\MbSingleton;
 
 /**
- * Main class of the MocaBonita WpdbConnectionResolver
+ * Eloquent connection resolver that always returns the $wpdb based MbDatabaseManager.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

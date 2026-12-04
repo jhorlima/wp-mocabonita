@@ -55,7 +55,7 @@ class MbArrayValidation extends MbValidationBase
         $isArray = is_array($value);
 
         if (!$isArray) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não é um array!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not an array!");
         }
 
         $count = count($value);
@@ -75,9 +75,9 @@ class MbArrayValidation extends MbValidationBase
         if ($min) {
 
             if ($count < $min) {
-                throw new Exception("O atributo '{$this->getAttribute()}' deve ter no minimo '{$min}' elemento(s)!");
+                throw new Exception("The attribute '{$this->getAttribute()}' must have at least '{$min}' element(s)!");
             } elseif ($max && $count > $max) {
-                throw new Exception("O atributo '{$this->getAttribute()}' deve ter no máximo '{$max}' elemento(s)!");
+                throw new Exception("The attribute '{$this->getAttribute()}' must have at most '{$max}' element(s)!");
             }
         }
 
@@ -97,11 +97,11 @@ class MbArrayValidation extends MbValidationBase
                     }
                 }
             } else {
-                throw new Exception("Não foi possivel aplicar a validação no atributo '{$this->getAttribute()}'!");
+                throw new Exception("Could not apply the validation callable to the attribute '{$this->getAttribute()}'!");
             }
 
             if ($false > 0) {
-                throw new Exception("{$false} elemento(s) do atributo'{$this->getAttribute()}' não passou(passaram) na validação!");
+                throw new Exception("{$false} element(s) of the attribute '{$this->getAttribute()}' failed validation!");
             }
         }
 
@@ -126,7 +126,7 @@ class MbArrayValidation extends MbValidationBase
     protected function isJson($string)
     {
         if (!is_string($string)) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não é um JSON válido!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not a valid JSON string!");
         }
         json_decode($string);
 

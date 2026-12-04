@@ -6,7 +6,10 @@ use MocaBonita\controller\MbController;
 use MocaBonita\MocaBonita;
 
 /**
- * Main class of the MocaBonita Page
+ * A plugin page.
+ *
+ * A page is reachable through the "page" query parameter (its slug), usually shows up in the WordPress admin
+ * menu, owns a controller, a list of actions (MbAction), assets (MbAsset) and optional subpages.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

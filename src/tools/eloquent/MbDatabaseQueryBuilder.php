@@ -7,7 +7,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 
 /**
- * Main class of the MocaBonita DatabaseQueryBuilder
+ * Query builder whose paginate() uses MocaBonita's pagination query parameter (default: "pagination").
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

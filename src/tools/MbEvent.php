@@ -5,7 +5,11 @@ namespace MocaBonita\tools;
 use MocaBonita\MocaBonita;
 
 /**
- * Main class of the MocaBonita Event
+ * Base class for MocaBonita events (lifecycle listeners).
+ *
+ * Extend it, override the dispatcher methods you need (e.g. beforeActionDispatcher) and register the event with
+ * MocaBonita::setMbEvent(MyEvent::getInstance(), MbEvent::BEFORE_ACTION). Methods that are registered but not
+ * overridden throw an MbException.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -247,11 +251,11 @@ abstract class MbEvent extends MbSingleton
      *
      * @param MbRequest  $mbRequest
      * @param MbResponse $mbResponse
-     * @param MbAction   $acaombAction
+     * @param MbAction   $mbAction
      *
      * @throws MbException
      */
-    public function afterActionDispatcher(MbRequest $mbRequest, MbResponse $mbResponse, MbAction $acaombAction)
+    public function afterActionDispatcher(MbRequest $mbRequest, MbResponse $mbResponse, MbAction $mbAction)
     {
         $className = static::class;
         $methodName = __METHOD__;

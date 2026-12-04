@@ -10,7 +10,11 @@ use MocaBonita\tools\MbRequest;
 use MocaBonita\view\MbView;
 
 /**
- * Main class of the MocaBonita Audit
+ * Request auditing.
+ *
+ * When the plugin is started with auditing enabled (MocaBonita::plugin($callback, true)), MbAudit collects the
+ * current user, the request, the response, the executed queries and the session data, and hands them to the
+ * storage callback set with MbAudit::setStorage() at the end of the request (WordPress "shutdown" hook).
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

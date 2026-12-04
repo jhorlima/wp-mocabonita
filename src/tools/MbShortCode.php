@@ -6,7 +6,10 @@ use MocaBonita\MocaBonita;
 use MocaBonita\view\MbView;
 
 /**
- * Main class of the MocaBonita Shortcode
+ * A WordPress shortcode bound to a MbPage.
+ *
+ * The shortcode calls the page controller method "{camelCaseName}Shortcode" (or a closure/static data), and can
+ * also handle POST submissions through addPostAction().
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -236,7 +239,7 @@ class MbShortCode
     /**
      * Shortcode construct
      *
-     * @param string                $name nome do shortcode
+     * @param string                $name Shortcode name
      * @param MbPage                $mbPage
      * @param string|callable|mixed $action
      */
@@ -267,7 +270,7 @@ class MbShortCode
     {
         $shortCode = $this;
 
-        //Initialize Shorcode
+        //Initialize Shortcode
         add_shortcode($this->getName(), function ($attributes, $content, $tags) use ($shortCode, $mbAsset, $mbRequest, $mbResponse) {
 
             $mocaBonita = MocaBonita::getInstance();

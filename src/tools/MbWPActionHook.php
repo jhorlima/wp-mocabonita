@@ -3,7 +3,7 @@
 namespace MocaBonita\tools;
 
 /**
- * Main class of the MocaBonita ActionHook
+ * Thin wrapper around the WordPress action hook API (add_action / do_action).
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

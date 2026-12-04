@@ -49,7 +49,7 @@ class MbNumberValidation extends MbValidationBase
         $filter = Arr::get($arguments, 'filter', false);
 
         if (!$isNumeric) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não é um número!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not a number!");
         }
 
         if ($float) {
@@ -74,14 +74,14 @@ class MbNumberValidation extends MbValidationBase
         if ($min) {
 
             if ($value < $min) {
-                throw new Exception("O atributo '{$this->getAttribute()}' deve ser maior ou igual a '{$min}'!");
+                throw new Exception("The attribute '{$this->getAttribute()}' must be greater than or equal to '{$min}'!");
             } elseif ($max && $value > $max) {
-                throw new Exception("O atributo '{$this->getAttribute()}' deve ser menor ou igual a '{$max}'!");
+                throw new Exception("The attribute '{$this->getAttribute()}' must be less than or equal to '{$max}'!");
             }
         }
 
         if ($inArray && !in_array($value, $inArray)) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não pertence ao conjunto de dados!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not one of the allowed values!");
         }
 
         if ($filter && $filter instanceof \Closure) {

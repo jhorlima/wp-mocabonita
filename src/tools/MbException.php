@@ -8,7 +8,10 @@ use MocaBonita\MocaBonita;
 use MocaBonita\view\MbView;
 
 /**
- * Main class of the MocaBonita Exception
+ * Framework exception.
+ *
+ * Besides the message and code (HTTP status, default 400), it can carry extra data and a list of messages
+ * (e.g. validation errors per attribute), which are sent in AJAX responses.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -99,16 +102,16 @@ class MbException extends \Exception
      *
      * @param string                      $msg
      * @param int                         $code
-     * @param null|array|MbView|Arrayable $dados
+     * @param null|array|MbView|Arrayable $data
      * @param \WP_Error                   $messages
      *
      * @link http://php.net/manual/en/language.oop5.decon.php
      */
-    public function __construct($msg, $code = 400, $dados = null, $messages = null)
+    public function __construct($msg, $code = 400, $data = null, $messages = null)
     {
         parent::__construct($msg, $code);
 
-        $this->setData($dados);
+        $this->setData($data);
         $this->setMessages($messages);
     }
 

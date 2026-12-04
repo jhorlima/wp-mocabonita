@@ -26,7 +26,19 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
- * Main class of the MocaBonita framework
+ * Entry point of the MocaBonita framework.
+ *
+ * MocaBonita is a small MVC framework for building WordPress plugins. This singleton holds the plugin's pages,
+ * shortcodes, events and assets, captures the current request and dispatches it to the right page/action.
+ *
+ * Typical usage in the plugin's main file (index.php):
+ *
+ * <code>
+ * MocaBonita::plugin(function (MocaBonita $mocabonita) {
+ *     $page = MbPage::create('Example')->setController(ExampleController::class);
+ *     $mocabonita->addMbPage($page);
+ * });
+ * </code>
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -487,18 +499,18 @@ final class MocaBonita extends MbSingleton
     /**
      * Set the callback that will be called when the plugin is uninstalling
      *
-     * @param $unistall \Closure Callback that will be called
+     * @param $uninstall \Closure Callback that will be called
      *
      * @return void
      */
-    public static function uninstall(\Closure $unistall)
+    public static function uninstall(\Closure $uninstall)
     {
         if (defined('WP_UNINSTALL_PLUGIN')) {
             $mocaBonita = self::getInstance();
             MbMigration::enablePdoConnection();
-            call_user_func_array($unistall, [$mocaBonita]);
+            call_user_func_array($uninstall, [$mocaBonita]);
         } else {
-            wp_die("Você não pode executar este método fora do arquivo uninstall.php");
+            wp_die("This method can only be called from the plugin's uninstall.php file!");
         }
     }
 
@@ -531,11 +543,11 @@ final class MocaBonita extends MbSingleton
             }
 
             //Get url without pagination query
-            $urlWihtouPagination = $this->mbRequest->urlQuery($paramsQuery);
+            $urlWithoutPagination = $this->mbRequest->urlQuery($paramsQuery);
 
             //Set url without pagination query to the Paginator Resolver
-            Paginator::currentPathResolver(function () use ($urlWihtouPagination) {
-                return $urlWihtouPagination;
+            Paginator::currentPathResolver(function () use ($urlWithoutPagination) {
+                return $urlWithoutPagination;
             });
 
             //Set current pagination to the Paginator Resolver
@@ -563,7 +575,7 @@ final class MocaBonita extends MbSingleton
 
                 try {
 
-                    //Call MvEvent from page (BEFORE_PAGE)
+                    //Call MbEvent from page (BEFORE_PAGE)
                     MbEvent::callEvents($this, MbEvent::BEFORE_PAGE, $mbPage);
 
                     //Call the MbAsset from plugin
@@ -575,14 +587,14 @@ final class MocaBonita extends MbSingleton
                     //Run current page
                     $this->runCurrentPage($mbPage);
 
-                    //Call MvEvent from page (AFTER_PAGE)
+                    //Call MbEvent from page (AFTER_PAGE)
                     MbEvent::callEvents($this, MbEvent::AFTER_PAGE, $mbPage);
                 } catch (\Exception $e) {
-                    //Call MvEvent from page (EXCEPTION_PAGE)
+                    //Call MbEvent from page (EXCEPTION_PAGE)
                     MbEvent::callEvents($this, MbEvent::EXCEPTION_PAGE, $e);
                     throw $e;
                 } finally {
-                    //Call MvEvent from page (FINISH_PAGE)
+                    //Call MbEvent from page (FINISH_PAGE)
                     MbEvent::callEvents($this, MbEvent::FINISH_PAGE, $mbPage);
                 }
             }
@@ -731,7 +743,7 @@ final class MocaBonita extends MbSingleton
                     ->setMbRequest($this->mbRequest)
                     ->setMbResponse($this->mbResponse);
 
-                //Set the MbView e actionResolver to Controller
+                //Run the controller actionResolver and set its MbView
                 $mbAction->getMbPage()
                     ->getController()
                     ->actionResolver($mbAction);
