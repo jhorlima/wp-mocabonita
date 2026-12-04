@@ -1,4 +1,4 @@
 composer.lock
 vendor/
 /wp/
-.idea/
+.idea/docs/phpdoc-cache-*/
