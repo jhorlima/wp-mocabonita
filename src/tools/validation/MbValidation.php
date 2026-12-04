@@ -81,7 +81,7 @@ class MbValidation implements Arrayable
      *
      * @var array[]
      */
-    protected $validations;
+    protected $validations = [];
 
     /**
      * Stored Remove unused
@@ -245,7 +245,11 @@ class MbValidation implements Arrayable
      */
     public function getErrorMessages($attribute = null)
     {
-        return is_null($attribute) ? $this->errorMessages : $this->errorMessages[$attribute];
+        if (is_null($attribute)) {
+            return $this->errorMessages;
+        }
+
+        return isset($this->errorMessages[$attribute]) ? $this->errorMessages[$attribute] : [];
     }
 
     /**

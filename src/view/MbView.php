@@ -128,10 +128,12 @@ class MbView implements View
     /**
      * @param string $name
      * @param array  $default
+     *
+     * @return array
      */
     public function getFlash($name, array $default = [])
     {
-        $this->getMbRequest()->getFlashBag()->get($name, $default);
+        return $this->getMbRequest()->getFlashBag()->get($name, $default);
     }
 
     /**

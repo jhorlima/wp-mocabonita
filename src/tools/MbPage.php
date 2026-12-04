@@ -352,7 +352,7 @@ class MbPage
      */
     public function getSubPage($pageSlug)
     {
-        return $this->subPages[$pageSlug];
+        return isset($this->subPages[$pageSlug]) ? $this->subPages[$pageSlug] : null;
     }
 
     /**
@@ -505,7 +505,7 @@ class MbPage
      */
     public function getMbAction($actionName)
     {
-        return $this->mbActions[$actionName];
+        return isset($this->mbActions[$actionName]) ? $this->mbActions[$actionName] : null;
     }
 
     /**

@@ -49,14 +49,14 @@ use Symfony\Component\HttpFoundation\Session\SessionInterface;
  * @copyright Núcleo de Tecnologia da Informação - NTI
  * @copyright Universidade Estadual do Maranhão - UEMA
  *
- * @version   3.3.3
+ * @version   3.3.6.10
  */
 final class MocaBonita extends MbSingleton
 {
     /**
      * Current version of MocaBonita.
      */
-    const VERSION = "3.3.3";
+    const VERSION = "3.3.6.10";
 
     /**
      * List of MocaBonita Pages
@@ -374,7 +374,7 @@ final class MocaBonita extends MbSingleton
      */
     public function enableSession($session = null)
     {
-        $session = $session instanceof Session ?: new Session();
+        $session = $session instanceof Session ? $session : new Session();
         $this->getMbRequest()->setSession($session);
 
         return $this;
