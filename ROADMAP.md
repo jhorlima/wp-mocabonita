@@ -27,7 +27,7 @@ MocaBonita was last developed in 2018. This document records the current state o
 
 ### Design limitations
 
-4. **One MocaBonita plugin per site.** Every plugin bundles its own copy of MocaBonita in `vendor/`, but the classes
+4. **One MocaBonita plugin per site** (a limitation already noted in the 2019 thesis). Every plugin bundles its own copy of MocaBonita in `vendor/`, but the classes
    share the same namespace. With two MocaBonita plugins active, the copy loaded first wins: `MbPath` detects the
    plugin folder from MocaBonita's own location, and the `MocaBonita` singleton is shared. Solutions: install
    MocaBonita once as a must-use plugin, or prefix each copy with a tool such as
@@ -47,6 +47,20 @@ MocaBonita was last developed in 2018. This document records the current state o
 12. The generated API reference in `docs/` (phpDocumentor 2) dates from March 2018. It still lists the removed
     `MbSession` class and does not include the English messages and docblocks. Regenerate it after upgrading
     phpDocumentor.
+
+## The author's plans (2019)
+
+The thesis that presented MocaBonita ends with this future work, which was never carried out:
+
+- rewrite the core for the latest PHP version, using the language's native type checks to make it faster and
+  safer (the 3.x code adds many manual checks to support old PHP versions);
+- turn the framework into a **standalone WordPress plugin**, so that several plugins can use it at the same time
+  (issue 4 above);
+- keep compatibility with existing plugins while making the framework more secure and stable;
+- write better documentation for the community (done in December 2026: README and `docs/guide`).
+
+The thesis also notes that the convenience layer makes a MocaBonita plugin somewhat slower than a hand-written one.
+Measuring and reducing that overhead is still an open task.
 
 ## Suggested modernization path
 
