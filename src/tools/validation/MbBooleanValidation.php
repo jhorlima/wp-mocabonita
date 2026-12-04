@@ -41,7 +41,7 @@ class MbBooleanValidation extends MbValidationBase
         $isBool = is_bool($value);
 
         if (!$isBool && !$int) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não é um booleano!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not a boolean!");
 
         } elseif(!$isBool && $int){
             $value = is_numeric($value) && $value > 0;

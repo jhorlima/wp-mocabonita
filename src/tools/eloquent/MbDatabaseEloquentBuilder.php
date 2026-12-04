@@ -8,7 +8,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 
 /**
- * Main class of the MocaBonita DatabaseEloquentBuilder
+ * Eloquent builder whose paginate() uses MocaBonita's pagination query parameter.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -34,7 +34,7 @@ class MbDatabaseEloquentBuilder extends Builder
      */
     public function paginate($perPage = null, $columns = ['*'], $pageName = null, $page = null)
     {
-        $pageName = is_string($pageName) ?: MbDatabaseQueryBuilder::getPagination();
+        $pageName = is_string($pageName) ? $pageName : MbDatabaseQueryBuilder::getPagination();
 
         $page = $page ?: Paginator::resolveCurrentPage($pageName);
 

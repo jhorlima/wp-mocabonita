@@ -1,396 +1,242 @@
-#MocaBonita - Wordpress
-O MocaBonita é um framework desenvolvido para auxiliar na criação de plugins wordpress. 
+# MocaBonita — an MVC framework for WordPress plugins
 
-Vantagens:
-- Padrão MVC
-- Composer
-- Validações
-- ORM
-- Orientação a Objeto
-- Templates e Views
-- Eventos
-- Seus recusos são carregados por completo apenas quando necessário
-- Não interfere o ciclo de vida do wordpress, desde que não exista um evento para isto
-- Fácilidade aprendizado
+**MocaBonita** is a small PHP framework that brings an MVC structure, routing, validation and the
+[Eloquent ORM](https://laravel.com/docs/5.5/eloquent) to **WordPress plugin development**. It reuses battle-tested
+components from **Laravel** (`illuminate/database`, `illuminate/http`, `illuminate/pagination`) and **Symfony**
+(`HttpFoundation`, `VarDumper`), so every plugin built with it follows the same, predictable layout and is easier to
+maintain.
 
+> **Project status: unmaintained, open for adoption.** MocaBonita was written between 2016 and 2018. The author
+> has not used or maintained it since 2018. The code stays here, under the MIT license, for anyone who wants to use
+> it, fork it or continue it, and pull requests and new maintainers are welcome. It works with PHP 7.x and the
+> WordPress versions of that time. Read the [roadmap](ROADMAP.md) before using it in a new project.
+
+- [Documentation (guide)](docs/guide/README.md)
+- [API reference (phpDocumentor)](https://jhorlima.github.io/wp-mocabonita/)
+- [Example plugin: agenda-contatos](https://github.com/jhorlima/agenda-contatos), a contact book built with MocaBonita
+- [Changelog](CHANGELOG.md) · [Roadmap and known issues](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
+## Why MocaBonita?
+
+WordPress plugins usually mix hooks, SQL, HTML and request handling in the same files, and every plugin invents its
+own structure. MocaBonita gives all your plugins the same shape:
+
+- **MVC**: pages, actions, controllers and PHP template views (`.phtml`).
+- **Routing**: `?page=<slug>&action=<name>` is dispatched to `<Name>Action()` in the page controller, through
+  `admin.php`, `admin-post.php` or `admin-ajax.php`.
+- **Access rules per action**: login, WordPress capability, HTTP method, AJAX-only, required query parameters.
+- **Automatic responses**: return a view, a string, an array or a model. MocaBonita renders HTML or sends a JSON
+  envelope with the right HTTP status code. It also handles exceptions, redirects and file downloads.
+- **Eloquent ORM on top of `$wpdb`**: models, relations, query builder and pagination, without opening a second DB
+  connection. It ships models for WordPress posts, post meta, users and user meta.
+- **Schema builder (migrations)**: create, update and drop your tables from the activation, deactivation and
+  uninstall hooks.
+- **Validation** and sanitization rules for strings, numbers, booleans, arrays/JSON, dates, objects and files.
+- **Shortcodes** handled by controllers, with their own views, assets and POST handling.
+- **Lifecycle events** (before/after/exception for WordPress, pages, actions and shortcodes).
+- **Assets**: enqueue CSS/JS globally, per plugin, per page or per shortcode.
+- **Session and flash messages** (Symfony Session), admin notices.
+- **Audit**: record the user, request, response and SQL queries of every request.
+- Resources load lazily, and MocaBonita does not change the WordPress lifecycle outside its own pages.
+
+## Requirements
+
+| | Supported |
+|---|---|
+| PHP | 7.0 – 7.4 (`composer.json` says `>=5.5.9`; see the [roadmap](ROADMAP.md) for PHP 8) |
+| WordPress | 4.x (later versions are untested) |
+| Composer | required, to install MocaBonita into your plugin's `vendor/` folder |
+
+## Quick start
+
+```bash
+cd wp-content/plugins
+mkdir my-plugin && cd my-plugin
+composer require jhorlima/wp-mocabonita
 ```
-Antes de começar, é recomendado que você faça uma leitura desse artigo:
-https://codex.wordpress.org/pt-br:Escrevendo_um_Plugin#Nomes.2C_arquivos_e_Locais
-```
 
-[Aplicação de Exemplo](https://github.com/jhorlima/agenda-contatos)
-
-[Documentação PHP](https://jhorlima.github.io/wp-mocabonita/)
-
-[1º Criando o plugin](#1º-criando-o-plugin)
-
-[2º Importar o MocaBonita](#2º-importar-o-mocabonita)
-
-[3º Configurar o plugin](#3º-configurar-o-plugin)
-
-[4º Configuração das Páginas](#4º-configuração-das-páginas)
-
-
-####1º Criando o plugin ####
-Acesse a pasta `wp-content/plugins` dentro da pasta onde o **wordpress** está instalado, depois crie uma nova pasta com o nome do seu plugin, Ex: `exemplo-plugin`.
-
-####2º Importar o MocaBonita ####
-Em primeiro lugar é necessário ter o composer instalado no computador. 
-
-Depois de instalado, execute o código abaixo pelo terminal na pasta do seu plugin.
-
-```sh
-$ composer require jhorlima/wp-mocabonita --update-no-dev
-``` 
-
-####3º Configurar o plugin ####
-Depois da instalação do MocaBonita e suas dependencias do composer, crie um arquivo chamado `index.php` dentro da pasta do plugin e depois adicione o seguinte código nele:
+Create the plugin's main file. **It must be named `index.php`**, because MocaBonita uses that name to register the
+activation hooks:
 
 ```php
 <?php
 /**
- * Plugin Name: Exemplo de Plugin
- * Plugin URI: http://exemplo.plugin.com
- * Description: Um exemplo de Plugin WordPress com MocaBonita
- * Version: 1.0.0
- * Author: Fulando
- * Author URI: http://www.github.com/fulando
- * License: GLPU
- * 
- * @doc: https://developer.wordpress.org/plugins/the-basics/header-requirements/
-*/
+ * Plugin Name: My Plugin
+ * Description: A WordPress plugin built with MocaBonita
+ * Version:     1.0.0
+ */
 
-/**
- * Namespace base do Plugin
- * @doc: http://php.net/manual/pt_BR/language.namespaces.php
-*/
-namespace ExemploPlugin;
+namespace MyPlugin;
 
 use MocaBonita\MocaBonita;
 use MocaBonita\tools\MbPage;
-use MocaBonita\tools\MbPath;
-use MocaBonita\tools\MbRequest;
-use ExemploPlugin\controller\ExemploController;
+use MyPlugin\controller\ContactController;
+use MyPlugin\model\Contact;
 
-/**
- * Impedir que o plugin seja carregado fora do Wordpress
- * @doc: https://codex.wordpress.org/pt-br:Escrevendo_um_Plugin#Arquivos_de_Plugin
-*/
 if (!defined('ABSPATH')) {
-    die('Acesso negado!' . PHP_EOL);
+    die('Access denied!' . PHP_EOL);
 }
 
-/**
- * Carregar o autoload do composer
- * Adicionar o namespace atual para ser interpretado pelo autoload do composer
-*/
+// Composer autoload + PSR-4 for the plugin's own classes (namespace MyPlugin\ => plugin folder)
 $pluginPath = plugin_dir_path(__FILE__);
-$loader = require $pluginPath . "vendor/autoload.php";
+$loader = require $pluginPath . 'vendor/autoload.php';
 $loader->addPsr4(__NAMESPACE__ . '\\', $pluginPath);
 
-/**
- * Callback que será chamado ao ativar o plugin (Opicional)
- * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.MocaBonita.html#method_active
-*/
-MocaBonita::active(function (MocaBonita $mocabonita){
-    //
+// Optional: runs when the plugin is activated (a good place to create tables)
+MocaBonita::active(function (MocaBonita $mocabonita) {
+    Contact::createSchemaModel();
 });
 
-/**
- * Callback que será chamado ao desativar o plugin (Opicional)
- * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.MocaBonita.html#method_deactive
-*/
-MocaBonita::deactive(function (MocaBonita $mocabonita){
-    //
+// Plugin configuration
+MocaBonita::plugin(function (MocaBonita $mocabonita) {
+
+    $page = MbPage::create('Contacts')            // slug: "contacts"
+        ->setDashicon('dashicons-book')
+        ->setController(ContactController::class);
+
+    $page->addMbAction('create');                 // ContactController::createAction()
+    $page->addMbAction('search')                  // ContactController::searchAction()
+        ->setRequiresAjax(true)
+        ->setRequiresMethod('GET');
+
+    $mocabonita->addMbPage($page);
+    $mocabonita->addMbShortcode('contacts', $page, 'list'); // [contacts] => ContactController::listShortcode()
 });
-
-/**
- * Callback que terão as configurações do plugin
- * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.MocaBonita.html#method_plugin
-*/
-MocaBonita::plugin(function (MocaBonita $mocabonita){
-    
-    /**
-    * Criando uma página para o Plugin
-    */    
-    $paginaExemplo = MbPage::create('Exemplo');
-    
-     /**
-     * Aqui podemos configurar alguns ajustes da página
-     * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbPage.html
-     */  
-    $paginaExemplo->setMenuPosition(1)
-        ->setDashicon('dashicons-admin-site')
-        ->setRemovePageSubmenu();
- 
-    /**
-    * Criando outra página para o Plugin
-    * É possível inúmeras páginas ao plugin
-    */ 
-    $paginaOutra = MbPage::create('Outra');
- 
-    /**
-    * Para que cada página funcione corretamente, é necessário criar uma Class que extenda de MbController 
-    * e depois adiciona-la à página, através de seu nome.
-    * @doc: http://php.net/manual/en/language.oop5.basic.php#language.oop5.basic.class.class 
-    */ 
-    $paginaOutra->setController(ExemploController::class);
- 
-    /**
-    * Cada método da controller pode ser representado por uma action na página, 
-    * entretanto o método na Controller deve ter o sufixo "Action", Ex: cadastrarAction(MbRequest $mbRequest, MbResponse $mbResponse).
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbAction.html 
-    */ 
-    $paginaOutra->addMbAction('cadastrar', function (MbRequest $mbRequest){
-        try{            
-            return ModelExemplo::create($mbRequest->inputSource());
-        } catch (\Exception $e){
-            throw new \Exception("Não foi possível realizar o cadastro", 400, $e);
-        }
-    });
- 
-    /**
-    * Por padrão, ao ser criado uma página, uma action chamada index é criada, contudo é possível ajustar 
-    * suas configurações, assim como de qualquer outra action. 
-    * Assim como as páginas, as actions tem suas próprias configurações. 
-    */
-    $paginaOutra->getMbAction('index')
-                 ->setRequiresAjax(true)
-                 ->setRequiresMethod('GET')
-                 ->setRequiresLogin(false);
- 
-    $paginaOutra->addMbAction('apagar')
-                 ->setRequiresMethod('DELETE')
-                 ->setRequiredParam('id');
- 
-    $paginaOutra->addMbAction('atualizar')
-                 ->setRequiresMethod('PUT')
-                 ->setRequiredParams(['id', 'usuario_id']);
- 
-    /**
-    * Cada página pode ter suas capacidades alteradas, contudo elas só terão efeitos se for necessário o login do Wordpress
-    * @doc: https://codex.wordpress.org/Roles_and_Capabilities#Capability_vs._Role_Table
-    */
-    $paginaOutra->setCapability('read');
- 
-    /**
-    * Caso seu plugin precise de um shortcode, você pdoe adiciona-lo associando à página.
-    * Seu comportamento é semelhante a de uma action, contudo seu sufixo deve ser "Shortcode", Ex: exemploShortcode(array $attributes, $content, $tags).
-    * @doc: https://codex.wordpress.org/Shortcode_API
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.MocaBonita.html#method_addMbShortcode
-    */
-    $mocabonita->addMbShortcode('exemplo_shortcode', $paginaOutra, 'exemplo');
- 
-    /**
-    * Vamos criar uma terceira página que será uma subpágina da página Outra 
-    */
-    $paginaTeste = MbPage::create('Teste');
-  
-    /**
-    * É possível tornar uma página como subpágina de outra. 
-    * A única diferença entre uma página e uma subpágina é que no menu administrativo, a subpágina passa a ser um submenu
-    * da página principal. Além disso, ao adicionar uma subpágina, você não precisa adiciona-la ao MocaBonita, 
-    * como vamos fazer nas próximas linhas com as outras duas páginas.
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbPage.html#method_setSubPage
-    */
-    $paginaOutra->setSubPage($paginaTeste);
-    
-    /**
-     * Após finalizar todas as configurações da página, podemos adiciona-las ao MocaBonita para que elas possam ser 
-     * usadas pelo Wordpress. Caso uma página não seja adicionada, apenas os shortcodes relacionados a ela serão 
-     * executados.
-     */
-    $mocabonita->addMbPage($paginaExemplo);
-    $mocabonita->addMbPage($paginaOutra);
- 
-    /**
-    * É possível também definir assets ao plugin, wordpress ou página, basta obter seu MbAsset.
-    * Nos assets é possível adicionar css e javascript ao Wordpress.
-    * A class MbPath também pode ser utilizada para auxiliar nos diretórios do wordpress.
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbAsset.html
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbPath.html
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.MocaBonita.html#method_getAssetsPlugin
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.MocaBonita.html#method_getAssetsWordpress
-    * @doc: https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbPage.html#method_getMbAsset
-    */
-    $mocabonita->getAssetsPlugin()
-               ->setCss(MbPath::pBwDir('bootstrap/dist/css/bootstrap.min.css'))
-               ->setCss(MbPath::pCssDir('app.css'));
-    
-}, true);
-//O ultimo parâmetro de MocaBonita::plugin é opcional e define se o plugin está em desenvolvimento.
 ```
 
-Lembre-se de editar as anotações do começo da página para o reconhecimento do plugin. 
-Recomendamos que o namespace do plugin seja semelhante ao nome da pasta em **`UpperCamelCase`**.
-
-Recomendamos que sua estrutura interna das páginas sejam assim:
-
-`controller` : Nesta pasta ficarão as controllers do plugin.
-
-`model` : Nesta pasta ficarão as models do plugin.
-
-`view` : Nesta pasta ficarão as views e templates do plugin. 
-
-`event` : Nesta pasta ficarão os eventos do plugin.
-
-`public` : Nesta pasta ficarão os arquivos de images, css e javascript do plugin. 
-
-Crie também as pastas `images`, `css` e `js` dentro da pasta `public`, elas poderão ser obtidas através do MbPath
-
-
-*Lembre-se que nas pastas `controller`, `model` e `service` você precisará definir os namespaces nas classes php.
-
-Documentação de configuração: 
-https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.MocaBonita.html
-
-####4º Páginas ####
-
-As páginas do framework MocaBonita são responsáveis por transmitir informações do plugin. Elas podem ser acessadas pelo
-menu administrativo do Wordpress, por padrão, ou pelo parametro "**page**" da URL informando seu _slug_ como valor. Ex: ?page=exemplo.
-
-Por padrão, uma página vem configurada como:
+A controller:
 
 ```php
 <?php
 
-use MocaBonita\tools\MbPage;
-use MocaBonita\tools\MbAsset;
+namespace MyPlugin\controller;
 
-/**
-* Criando uma página para o Plugin
-*/    
-$paginaExemplo = MbPage::create('Exemplo');
-
-/**
-* Configuração Padrão ao criar uma página do MocaBonita
-* O Slug da página, por padrão, é criado ao definir o nome. Ele utiliza a função do 
-* Wordpress sanitize_title no nome para gerar o slug.
-* @doc: https://codex.wordpress.org/Function_Reference/sanitize_title
-*/
-$paginaExemplo->setName("Exemplo");
-$paginaExemplo->setSlug("exemplo");
-$paginaExemplo->setCapability("manage_options");
-$paginaExemplo->setDashicon("dashicons-editor-code");
-$paginaExemplo->setHideMenu(false);
-$paginaExemplo->setMbAsset(new MbAsset());
-$paginaExemplo->setMainMenu(true);
-$paginaExemplo->setSubMenu(false);
-$paginaExemplo->setMenuPosition(1);
-$paginaExemplo->addMbAction('index');
-
-```
-
-É possivel adicionar inúmeras páginas em um plugin, contudo elas precisam ser criadas dentro das configurações de um
-plugin ou dentro de um evento do MocaBonita que inicializa após o Wordpress, chamado START_WORDPRESS.
-
-*Lembre-se: Todas as páginas precisam ser adicionadas ao MocaBonita após sua configuração.
-
-```php
-<?php
-
-/**
- * Após finalizar todas as configurações da página, podemos adiciona-las ao MocaBonita para que elas possam ser 
- * usadas pelo Wordpress. Caso uma página não seja adicionada, apenas os shortcodes relacionados a ela serão 
- * executados.
- */
-$mocabonita->addMbPage($paginaExemplo);
-    
-```
-
-É possível também que uma página tenha outras subpáginas. A única diferença entre uma página e uma subpágina é que no 
-menu administrativo, pois subpágina passa a ser um submenu da página principal. Além disso, ao adicionar uma subpágina, 
-você não precisa adiciona-la ao MocaBonita, pois passa ser responsabilidade da página este processo.
- 
-Uma subpágina pode ser criada igual uma página principal e depois ser adicionada como uma subpágina, ex:
-```php
-<?php
-
-use MocaBonita\tools\MbPage;
-
-$paginaTeste = MbPage::create('Teste');
-$paginaExemplo->setSubPage($paginaTeste);
-```
-
-Ou diretamente na página existente, informando apenas o nome e o slug da nova subpágina.
-
-```php
-<?php
-
-$paginaExempo->addSubPage('Teste', 'teste');
-
-```
-
-Veja a documentação completa da classe de Páginas do MocaBonita para saber o que mais você pode fazer:
-
-https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbPage.html
-
-
-####5º Ações ####
-
-As ações do MocaBonita são os compotarmentos das páginas. Cada atividade que o sistema precisa realizar será
-feita através de uma ação. Uma página pode ter inúmeras ações, e por padrão, ela já vem com a ação "index".
-
-Exemplo de como adicionar uma ação:
-
-```php
-<?php
-
-use MocaBonita\tools\MbPage;
-
-$paginaTeste = MbPage::create('Teste');
-$paginaTeste->addMbAction("index");
-```
-Por padrão, uma ação já vem configurada com:
-
-```php
-<?php
-
-use MocaBonita\tools\MbPage;
+use MocaBonita\controller\MbController;
 use MocaBonita\tools\MbRequest;
-use ExemploPlugin\model\Exemplo;
+use MocaBonita\tools\MbResponse;
+use MyPlugin\model\Contact;
 
-$paginaTeste = MbPage::create('Teste');
-$indexAction = $paginaTeste->addMbAction("buscar-todos");
+class ContactController extends MbController
+{
+    // wp-admin/admin.php?page=contacts  (renders view/contacts/index.phtml inside view/index.phtml)
+    public function indexAction(MbRequest $mbRequest, MbResponse $mbResponse)
+    {
+        return $this->getMbView()->with('contacts', Contact::paginate(20));
+    }
 
-/**
- * Configuração padrão ao criar uma action
-*/
-$indexAction->setMbPage($paginaTeste);
-$indexAction->setName("buscar-todos");
-$indexAction->setFunctionName("buscarTodos");
-$indexAction->setRequiresLogin(true);
-$indexAction->setRequiresAjax(false);
-$indexAction->setRequiresMethod(null);
-$indexAction->setFunctionComplement('Action');
-$indexAction->setShortcode(false);
-$indexAction->setCapability(null);
+    // wp-admin/admin.php?page=contacts&action=create
+    public function createAction(MbRequest $mbRequest, MbResponse $mbResponse)
+    {
+        if ($mbRequest->isMethod('POST')) {
+            Contact::create($mbRequest->inputSource());   // validated by Contact::validation()
+            return $mbResponse->redirect($mbRequest->urlAction('index'));
+        }
 
-/**
- * Outros Exemplos
-*/
+        return $this->getMbView();                       // view/contacts/create.phtml
+    }
 
-$paginaTeste->addMbAction("create")
-            ->setCallback(function (MbRequest $mbRequest){
-                return Exemplo::create($mbRequest->inputSource());
-            });
-
-
-$paginaTeste->addMbAction("update", function (MbRequest $mbRequest){
-                return Exemplo::updateOrCreate(['id' => $mbRequest->query('id')], $mbRequest->inputSource());
-            })->setRequiredParam('id');
-
-
-$paginaTeste->addMbAction("all")->setData(Exemplo::all());
-
+    // wp-admin/admin-ajax.php?page=contacts&action=search&q=john  => {"meta": {...}, "data": [...]}
+    public function searchAction(MbRequest $mbRequest, MbResponse $mbResponse)
+    {
+        return Contact::where('name', 'like', '%' . $mbRequest->query('q') . '%')->get();
+    }
+}
 ```
 
-Mais informações em : https://jhorlima.github.io/wp-mocabonita/classes/MocaBonita.tools.MbAction.html
+Recommended plugin layout:
 
-As ações são chamadas através do parametro **actions** da URL. Ex: wp-admin/admin.php?page=teste&action=index, wp-admin/admin-post.php?page=teste&action=index e wp-admin/admin-ajax.php?page=teste&action=index
+```
+my-plugin/
+├── index.php            # plugin header + MocaBonita configuration (required name)
+├── uninstall.php        # optional, MocaBonita::uninstall(...)
+├── composer.json
+├── controller/          # MbController subclasses
+├── model/               # MbModel subclasses
+├── event/               # MbEvent subclasses
+├── view/
+│   ├── index.phtml      # template for admin pages
+│   ├── shortcode.phtml  # template for shortcodes
+│   └── contacts/        # one folder per page slug
+│       ├── index.phtml  # one file per action
+│       └── create.phtml
+├── public/              # css/, js/, images/ (see MbPath)
+└── vendor/
+```
 
-Quando uma ação não estiver setCallback() ou setData(), é necessário adicionar uma controller na página dela para chamar um método com respectivo nome da ação em camelCase complementado com Action. Ex: action buscar-todos => buscarTodosAction(). 
+Continue with the [guide](docs/guide/README.md).
 
-####6º Controller ####
+## How a request flows
 
-Em construção
+```
+WordPress loads ──> plugins_loaded ──> your MocaBonita::plugin() callback (pages, actions, shortcodes, events)
+                                    └─> START_WORDPRESS events, global assets, shortcodes registered
+?page=<slug> is a MocaBonita page? ──> BEFORE_PAGE ──> plugin + page assets
+   └─> action checks (login, capability, AJAX, HTTP method, required params)
+       └─> BEFORE_ACTION ──> Controller::actionResolver() ──> <action>Action() ──> AFTER_ACTION / EXCEPTION_ACTION
+           └─> MbResponse turns the return value into HTML or JSON ──> AFTER_PAGE / FINISH_PAGE
+```
+
+## Documentation
+
+| Topic | |
+|---|---|
+| [Getting started](docs/guide/getting-started.md) | installation, plugin file, activation/deactivation/uninstall |
+| [Pages](docs/guide/pages.md) | admin menus, subpages, capabilities, page structures |
+| [Actions and routing](docs/guide/actions.md) | URLs, access rules, data/callback/controller actions |
+| [Controllers and views](docs/guide/controllers-and-views.md) | controllers, `.phtml` views, templates, partials |
+| [Request and response](docs/guide/request-and-response.md) | HTML/JSON responses, redirects, downloads, sessions, flash messages |
+| [Database and models](docs/guide/database.md) | Eloquent on `$wpdb`, WordPress models, pagination, schema/migrations |
+| [Validation](docs/guide/validation.md) | rules and their arguments |
+| [Shortcodes](docs/guide/shortcodes.md) | shortcodes backed by controllers |
+| [Events](docs/guide/events.md) | lifecycle events |
+| [Assets and paths](docs/guide/assets-and-paths.md) | CSS/JS enqueueing, `MbPath` helpers |
+| [Audit](docs/guide/audit.md) | request auditing |
+
+## Motivation and design principles
+
+MocaBonita was born at the *Núcleo de Tecnologia da Informação* (NTI) of the *Universidade Estadual do Maranhão*
+(UEMA, Brazil), where a team maintained several WordPress plugins. Each plugin had its own structure, so
+maintenance meant first figuring out what earlier developers had built. Developers found it easier to rewrite a
+plugin than to change an existing one, and most of the code was configuration and plumbing rather than business
+rules.
+
+The team looked for an existing framework. Most WordPress frameworks of the time targeted themes and page layouts.
+The one MVC framework for plugins that they found required a complex configuration even for small plugins, ignored
+parts of the WordPress lifecycle, and opened a **second database connection**. That second connection bypassed
+WordPress and broke the plugins used for auditing.
+
+So MocaBonita was designed around a few principles:
+
+- **Respect the WordPress lifecycle.** Everything runs from WordPress hooks (`plugins_loaded`, `admin_menu`,
+  `admin_post_*`, `wp_ajax_*`, shortcodes), and resources load only when the current request needs them.
+  This avoids conflicts with other plugins and avoids wasted work.
+- **One database connection.** Eloquent runs on top of WordPress' own `$wpdb`.
+- **Reuse proven components** from Laravel and Symfony instead of reinventing them, and follow PSR-1, PSR-2 and
+  PSR-4 so the framework works with Composer.
+- **Less configuration, more business rules.** Pages, actions and their access rules (login, capability, HTTP
+  method, AJAX) are declared in a few method calls, and validation lives outside the business code.
+- **One structure for every plugin**, so any developer on the team can maintain any plugin.
+
+The framework was put to the test at UEMA for a little over three months. Three existing
+institutional plugins were rebuilt with MocaBonita: holiday courses, the digital library and institutional e-mail.
+A Docker environment mirrored production for the test. Feedback from the university's developers became features of
+the framework.
+
+## History
+
+MocaBonita was created by [Jhordan Lima](https://github.com/jhorlima) at NTI/UEMA, and versions 3.x were published
+on Packagist between 2017 and 2018. It became the subject of the author's undergraduate thesis:
+
+> LIMA, Jhordan Cristhyan Pereira. *Framework Moça Bonita: proposta para melhoria de desenvolvimento de plugins
+> WordPress*. Monograph (Bachelor's degree in Information Systems), Centro Universitário UNDB, São Luís, 2019.
+
+The thesis ends with plans that were never carried out, and they are still a good starting point for anyone who
+picks the project up: rewrite the core for modern PHP, turn the framework into a standalone plugin so that several
+plugins can use it at the same time, and write better documentation (now done, see above). See the
+[roadmap](ROADMAP.md).
+
+*Moça bonita* means "pretty girl" in Portuguese.
+
+## License
+
+[MIT](LICENSE)

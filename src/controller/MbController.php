@@ -10,7 +10,11 @@ use MocaBonita\tools\MbException;
 use MocaBonita\view\MbView;
 
 /**
- * Main class of the MocaBonita Controller
+ * Base controller.
+ *
+ * Each public method named "{action}Action(MbRequest $mbRequest, MbResponse $mbResponse)" handles an action of
+ * the page, and "{shortcode}Shortcode(...)" handles a shortcode. The current request, response and view are
+ * available as $this->mbRequest, $this->mbResponse and $this->mbView.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

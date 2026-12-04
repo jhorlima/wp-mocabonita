@@ -7,7 +7,11 @@ use MocaBonita\tools\eloquent\MbConnectionResolver;
 use Illuminate\Database\Eloquent\Model as Eloquent;
 
 /**
- * Main class of the MocaBonita Migration
+ * Database connection bootstrap for Eloquent and the Laravel schema builder.
+ *
+ * By default MocaBonita runs Eloquent on top of WordPress' $wpdb (enableWpdbConnection()). Creating/altering
+ * tables needs a real PDO connection, which is enabled automatically inside the activation, deactivation and
+ * uninstall callbacks (enablePdoConnection()).
  *
  * How to use: https://laravel.com/docs/5.0/migrations
  *

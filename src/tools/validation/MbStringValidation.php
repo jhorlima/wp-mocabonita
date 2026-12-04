@@ -56,7 +56,7 @@ class MbStringValidation extends MbValidationBase
         $max = Arr::get($arguments, 'max', false);
         $trim = Arr::get($arguments, 'trim', false);
         $striptags = Arr::get($arguments, 'striptags', false);
-        $regex = Arr::get($arguments, 'regex', false);;
+        $regex = Arr::get($arguments, 'regex', false);
         $mask = Arr::get($arguments, 'mask', false);
         $strLower = Arr::get($arguments, 'str_lower', false);
         $strUpper = Arr::get($arguments, 'str_upper', false);
@@ -67,7 +67,7 @@ class MbStringValidation extends MbValidationBase
         $filter = Arr::get($arguments, 'filter', false);
 
         if (!$isString) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não é um string!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not a string!");
         }
 
         if ($trim) {
@@ -102,10 +102,10 @@ class MbStringValidation extends MbValidationBase
         }
 
         if ($email && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não é um e-mail válido!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not a valid e-mail address!");
         }
 
-        $qntCaracteres = strlen($value);
+        $length = strlen($value);
 
         if ($min) {
             $min = intval($min);
@@ -121,13 +121,13 @@ class MbStringValidation extends MbValidationBase
 
         if ($min) {
 
-            if ($qntCaracteres < $min) {
+            if ($length < $min) {
                 throw new Exception(
-                    "O atributo '{$this->getAttribute()}' deve ter no minimo '{$min}' caractere(s)!"
+                    "The attribute '{$this->getAttribute()}' must have at least '{$min}' character(s)!"
                 );
-            } elseif ($max && $qntCaracteres > $max) {
+            } elseif ($max && $length > $max) {
                 throw new Exception(
-                    "O atributo '{$this->getAttribute()}' deve ter no maximo '{$max}' caracteres!"
+                    "The attribute '{$this->getAttribute()}' must have at most '{$max}' character(s)!"
                 );
             }
 
@@ -135,30 +135,30 @@ class MbStringValidation extends MbValidationBase
 
         if ($regex && !preg_match($regex, $value)) {
             throw new Exception(
-                "O atributo '{$this->getAttribute()}' não atende a validação regex!"
+                "The attribute '{$this->getAttribute()}' does not match the expected pattern!"
             );
         }
 
         if ($mask) {
-            $valorNovo = '';
+            $maskedValue = '';
             $k = 0;
             for ($i = 0; $i <= strlen($mask) - 1; $i++) {
                 if ($mask[$i] == '#') {
                     if (isset($value[$k])) {
-                        $valorNovo .= $value[$k++];
+                        $maskedValue .= $value[$k++];
                     }
                 } else {
                     if (isset($mask[$i])) {
-                        $valorNovo .= $mask[$i];
+                        $maskedValue .= $mask[$i];
                     }
                 }
             }
-            $value = $valorNovo;
+            $value = $maskedValue;
 
         }
 
         if ($inArray && !in_array($value, $inArray)) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não pertence ao conjunto de dados!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not one of the allowed values!");
         }
 
         if ($filter && $filter instanceof \Closure) {

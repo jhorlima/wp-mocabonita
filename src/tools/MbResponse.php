@@ -10,7 +10,11 @@ use MocaBonita\audit\MbAudit;
 use Symfony\Component\HttpFoundation\Response as BaseResponse;
 
 /**
- * Main class of the MocaBonita Response
+ * HTTP response of the current request (extends Illuminate\Http\Response).
+ *
+ * Converts what an action returns into HTML (admin pages, admin-post.php, shortcodes) or into a JSON envelope
+ * {"meta": {"code", "message"}, "data"} (admin-ajax.php). Also handles redirects, file downloads and
+ * admin notices.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -283,7 +287,7 @@ class MbResponse extends Response
             if ($this->getMbRequest()->isBlogAdmin()) {
                 $this->adminNotice($e->getMessage(), 'error');
             } else {
-                $this->original = "<strong>Erro:</strong> {$e->getMessage()}<br>";
+                $this->original = "<strong>Error:</strong> {$e->getMessage()}<br>";
             }
 
             parent::setContent($this->original);

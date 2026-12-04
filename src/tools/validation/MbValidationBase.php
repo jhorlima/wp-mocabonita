@@ -5,7 +5,10 @@ namespace MocaBonita\tools\validation;
 use MocaBonita\tools\MbSingleton;
 
 /**
- * Main class of the MocaBonita ValidationBase
+ * Base class for validation rules used by MbValidation.
+ *
+ * A rule receives a value plus an arguments array, and must return the (possibly transformed) value or throw
+ * an exception with the error message.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

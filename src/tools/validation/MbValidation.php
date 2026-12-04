@@ -7,7 +7,17 @@ use Illuminate\Contracts\Support\Arrayable;
 use MocaBonita\tools\MbException;
 
 /**
- * Main class of the MocaBonita Validation
+ * Validates (and sanitizes) an array of data against a set of rules.
+ *
+ * <code>
+ * $validation = MbValidation::validate($mbRequest->inputSource())
+ *     ->setValidations('name', MbStringValidation::getInstance(), ['min' => 3, 'max' => 100, 'trim' => true])
+ *     ->setValidations('age', MbNumberValidation::getInstance(), ['min' => 18])
+ *     ->setNullable(['age']);
+ *
+ * $validation->check(true); // throws MbException (code 400) with the messages per attribute
+ * $data = $validation->getData();
+ * </code>
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -45,7 +55,7 @@ class MbValidation implements Arrayable
      *
      * @return MbValidation
      */
-    private function setErro($error = true)
+    private function setError($error = true)
     {
         $this->error = (bool)$error;
 
@@ -71,7 +81,7 @@ class MbValidation implements Arrayable
      *
      * @var array[]
      */
-    protected $validations;
+    protected $validations = [];
 
     /**
      * Stored Remove unused
@@ -235,7 +245,11 @@ class MbValidation implements Arrayable
      */
     public function getErrorMessages($attribute = null)
     {
-        return is_null($attribute) ? $this->errorMessages : $this->errorMessages[$attribute];
+        if (is_null($attribute)) {
+            return $this->errorMessages;
+        }
+
+        return isset($this->errorMessages[$attribute]) ? $this->errorMessages[$attribute] : [];
     }
 
     /**
@@ -289,10 +303,10 @@ class MbValidation implements Arrayable
             }
 
             $isNullable = in_array($attribute, $this->getNullable());
-            $attirbuteRoles = $this->getValidations($attribute);
+            $attributeRules = $this->getValidations($attribute);
 
-            if (!$attributeNull && !empty($attirbuteRoles)) {
-                foreach ($attirbuteRoles as $role) {
+            if (!$attributeNull && !empty($attributeRules)) {
+                foreach ($attributeRules as $role) {
                     try {
                         $role['validation']::getInstance()->setAttribute($attribute);
 
@@ -306,7 +320,7 @@ class MbValidation implements Arrayable
             } elseif ($attributeNull && $isNullable) {
                 $this->data[$attribute] = null;
             } else {
-                $this->setErrorMessage($attribute, "O atributo '{$attribute}' não pode ser nulo!");
+                $this->setErrorMessage($attribute, "The attribute '{$attribute}' cannot be null!");
             }
         }
 
@@ -320,10 +334,10 @@ class MbValidation implements Arrayable
             }
         }
 
-        $this->setErro(!empty($this->errorMessages) ? true : false);
+        $this->setError(!empty($this->errorMessages) ? true : false);
 
         if ($exceptionOnError && $this->isError()) {
-            throw new MbException("Seus dados não passaram na validação!", 400, $this, $this->errorMessages);
+            throw new MbException("The given data failed validation!", 400, $this, $this->errorMessages);
         }
 
         return $this->isError();

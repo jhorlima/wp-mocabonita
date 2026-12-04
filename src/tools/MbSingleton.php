@@ -3,7 +3,9 @@
 namespace MocaBonita\tools;
 
 /**
- * Main class of the MocaBonita Singleton
+ * Base class for singletons: one instance per concrete class, created by getInstance().
+ *
+ * Override init() instead of the constructor.
  *
  * @author Jhordan Lima <jhorlima@icloud.com>
  * @category WordPress

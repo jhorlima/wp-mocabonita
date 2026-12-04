@@ -7,7 +7,9 @@ use Illuminate\Support\Arr;
 use MocaBonita\tools\eloquent\MbModel;
 
 /**
- * Main class of the MocaBonita User
+ * Eloquent model for the WordPress `users` table.
+ *
+ * MbWpUser::getCurrentUser() returns the logged in user, or an "Anonymous" placeholder.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

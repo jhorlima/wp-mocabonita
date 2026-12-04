@@ -8,7 +8,10 @@ use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpFoundation\Session\Session;
 
 /**
- * Main class of the MocaBonita Request
+ * HTTP request of the current WordPress request (extends Illuminate\Http\Request).
+ *
+ * Adds WordPress aware helpers: isAjax(), isLogged(), isAdmin(), isShortcode(), URL builders, the current
+ * MbPage/MbAction, and access to the session and flash messages.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

@@ -7,7 +7,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 
 /**
- * Main class of the MocaBonita DatabaseQueryBuilder
+ * Query builder whose paginate() uses MocaBonita's pagination query parameter (default: "pagination").
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -61,7 +61,7 @@ class MbDatabaseQueryBuilder extends Builder
      */
     public function paginate($perPage = 15, $columns = ['*'], $pageName = null, $page = null)
     {
-        $pageName = is_string($pageName) ?: self::$pagination;
+        $pageName = is_string($pageName) ? $pageName : self::$pagination;
 
         $page = $page ?: Paginator::resolveCurrentPage($pageName);
 

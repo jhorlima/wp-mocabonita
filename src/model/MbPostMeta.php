@@ -5,7 +5,9 @@ namespace MocaBonita\model;
 use MocaBonita\tools\eloquent\MbModel;
 
 /**
- * Main class of the MocaBonita Post Meta
+ * Eloquent model for the WordPress `postmeta` table.
+ *
+ * Use setBaseTable() to read the network-wide table on a multisite installation.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

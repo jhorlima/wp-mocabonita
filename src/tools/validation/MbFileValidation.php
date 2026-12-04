@@ -22,8 +22,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  *
  * List of possible arguments for this class:
  *
- * @uses      $arguments['mimetype'] (string | string[]) : MimeTypes valids
- * @uses      $arguments['extension'] (string | string[]) : Extensions valids
+ * @uses      $arguments['mimetype'] (string | string[]) : Allowed MIME types
+ * @uses      $arguments['extension'] (string | string[]) : Allowed extensions
  * @uses      $arguments['minSize'] (int) : Minimum file size KB
  * @uses      $arguments['maxSize'] (int) : Maximum file size KB
  * @uses      $arguments['arrayFiles'] (bool) : File Array
@@ -62,21 +62,21 @@ class MbFileValidation extends MbValidationBase
             return $files;
 
         } elseif (!$value instanceof SplFileInfo || !$value->isFile() || $value->getPath() == '') {
-            throw new MbException("O atributo '{$this->getAttribute()}' deve ser um arquivo válido!");
+            throw new MbException("The attribute '{$this->getAttribute()}' must be a valid file!");
         }
 
         if($value instanceof UploadedFile && !$value->isValid()){
-            throw new MbException("O atributo '{$this->getAttribute()}' é inválido!");
+            throw new MbException("The uploaded file '{$this->getAttribute()}' is not valid!");
         }
 
-        $tamanho = $value->getSize() / 1024;
+        $sizeKb = $value->getSize() / 1024;
 
         if (is_string($mimetype)) {
             $mimetype = [$mimetype];
         }
 
         if (is_array($mimetype) && !in_array($value->getMimeType(), $mimetype)) {
-            throw new MbException("O arquivo '{$this->getAttribute()}' tem um formato inválido!");
+            throw new MbException("The file '{$this->getAttribute()}' has an invalid MIME type!");
         }
 
         if (is_string($extension)) {
@@ -85,17 +85,17 @@ class MbFileValidation extends MbValidationBase
 
         if (is_array($extension) && !in_array($value->getExtension(), $extension)) {
             throw new MbException(
-                "A extensão {$value->getExtension()} do arquivo '{$this->getAttribute()}' é inválida! Por favor utilizar uma das extensöes (" . implode(", ",
+                "The extension '{$value->getExtension()}' of the file '{$this->getAttribute()}' is not allowed! Please use one of the following extensions (" . implode(", ",
                     $extension) . ")."
             );
         }
 
-        if (is_numeric($minSize) && $minSize > $tamanho) {
-            throw new MbException("O arquivo '{$this->getAttribute()}' tem um tamanho menor que {$minSize}KB!");
+        if (is_numeric($minSize) && $minSize > $sizeKb) {
+            throw new MbException("The file '{$this->getAttribute()}' is smaller than {$minSize}KB!");
         }
 
-        if (is_numeric($maxSize) && $maxSize < $tamanho) {
-            throw new MbException("O arquivo '{$this->getAttribute()}' tem um tamanho maior que {$maxSize}KB!");
+        if (is_numeric($maxSize) && $maxSize < $sizeKb) {
+            throw new MbException("The file '{$this->getAttribute()}' is larger than {$maxSize}KB!");
         }
 
         if ($filter instanceof \Closure) {

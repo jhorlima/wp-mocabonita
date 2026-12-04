@@ -6,7 +6,10 @@ use MocaBonita\controller\MbController;
 use MocaBonita\MocaBonita;
 
 /**
- * Main class of the MocaBonita Page
+ * A plugin page.
+ *
+ * A page is reachable through the "page" query parameter (its slug), usually shows up in the WordPress admin
+ * menu, owns a controller, a list of actions (MbAction), assets (MbAsset) and optional subpages.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -349,7 +352,7 @@ class MbPage
      */
     public function getSubPage($pageSlug)
     {
-        return $this->subPages[$pageSlug];
+        return isset($this->subPages[$pageSlug]) ? $this->subPages[$pageSlug] : null;
     }
 
     /**
@@ -502,7 +505,7 @@ class MbPage
      */
     public function getMbAction($actionName)
     {
-        return $this->mbActions[$actionName];
+        return isset($this->mbActions[$actionName]) ? $this->mbActions[$actionName] : null;
     }
 
     /**

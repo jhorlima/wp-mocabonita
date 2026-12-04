@@ -11,7 +11,11 @@ use MocaBonita\tools\MbRequest;
 use MocaBonita\tools\MbResponse;
 
 /**
- * Main class of the MocaBonita View
+ * PHP template based view ("phtml" files).
+ *
+ * The action view "view/{page}/{action}.phtml" is rendered first, then the template "view/{template}.phtml",
+ * which can print the action output with $this->getContent(). Variables are set with with()/setAttribute()
+ * and read in the view as $this->name.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -124,10 +128,12 @@ class MbView implements View
     /**
      * @param string $name
      * @param array  $default
+     *
+     * @return array
      */
     public function getFlash($name, array $default = [])
     {
-        $this->getMbRequest()->getFlashBag()->get($name, $default);
+        return $this->getMbRequest()->getFlashBag()->get($name, $default);
     }
 
     /**
@@ -211,19 +217,19 @@ class MbView implements View
             if (empty($messages)) {
                 return $this->errorFlash($exception->getMessage(), $type);
             } else {
-                $erros = [$exception->getMessage()];
+                $errors = [$exception->getMessage()];
 
                 foreach ($messages as $item => $message) {
                     if (is_array($message)) {
-                        foreach ($message as $erro) {
-                            $erros[] = "<strong>{$item}</strong>: {$erro}";
+                        foreach ($message as $error) {
+                            $errors[] = "<strong>{$item}</strong>: {$error}";
                         }
                     } else {
-                        $erros[] = $message;
+                        $errors[] = $message;
                     }
                 }
 
-                return $this->errorFlash($erros, $type);
+                return $this->errorFlash($errors, $type);
             }
 
         } else {

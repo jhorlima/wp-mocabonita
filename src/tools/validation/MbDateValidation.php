@@ -59,7 +59,7 @@ class MbDateValidation extends MbValidationBase
         }
 
         if (!$value instanceof Carbon) {
-            throw new Exception("O atributo '{$this->getAttribute()}' não é uma data válida!");
+            throw new Exception("The attribute '{$this->getAttribute()}' is not a valid date!");
         }
 
         if (!$timezone) {
@@ -73,7 +73,7 @@ class MbDateValidation extends MbValidationBase
             $value = $value->format($outputFormat);
 
             if (!$value) {
-                throw new Exception("O atributo '{$this->getAttribute()}' têm formato de data inválida!");
+                throw new Exception("The attribute '{$this->getAttribute()}' has an invalid date format!");
             }
         }
 

@@ -11,7 +11,10 @@ use MocaBonita\tools\MbPath;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 /**
- * Main class of the MocaBonita Post
+ * Eloquent model for the WordPress `posts` table.
+ *
+ * Gives access to posts of any type (see MbPost::type()), to their metadata (MbPost::meta()) and
+ * lets you attach uploaded files to the WordPress media library (MbPost::attachFile()).
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -155,7 +158,7 @@ class MbPost extends MbModel
     public static function attachFile(UploadedFile $file, $parent = 0)
     {
         if (!in_array($file->getMimeType(), get_allowed_mime_types())) {
-            throw new FileException("O MimeType do arquivo enviado é inválido!");
+            throw new FileException("The MIME type of the uploaded file is not allowed!");
         }
 
         $wpUploadDirs = wp_upload_dir();
@@ -197,7 +200,7 @@ class MbPost extends MbModel
             MbDatabase::rollBack();
 
             throw new MbException(
-                "Não foi possível anexar o arquivo nas mídias do WordPress.",
+                "Could not attach the file to the WordPress media library.",
                 400,
                 null, new \WP_Error($e->getCode(), $e->getMessage())
             );

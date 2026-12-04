@@ -1,20 +1,37 @@
 {
   "name": "jhorlima/wp-mocabonita",
-  "description": "Framework para desenvolvimento de plugins wordpress",
+  "description": "MVC framework for WordPress plugin development: routing, controllers, views, validation and the Laravel Eloquent ORM on top of $wpdb.",
   "keywords": [
     "wordpress",
-    "plugin",
+    "wordpress-plugin",
+    "wordpress-framework",
+    "plugin-framework",
+    "wordpress-development",
+    "mvc",
+    "framework",
+    "eloquent",
+    "orm",
+    "laravel",
+    "symfony",
+    "validation",
+    "shortcode",
     "mocabonita",
     "wp-mocabonita",
     "uema"
   ],
   "homepage": "https://github.com/jhorlima/wp-mocabonita",
+  "support": {
+    "issues": "https://github.com/jhorlima/wp-mocabonita/issues",
+    "source": "https://github.com/jhorlima/wp-mocabonita",
+    "docs": "https://github.com/jhorlima/wp-mocabonita/tree/master/docs/guide"
+  },
   "type": "wordpress-framework-plugin",
   "license": "MIT",
   "version": "3.3.6.10",
   "authors": [
     {
       "name": "Jhordan Lima",
+      "homepage": "https://github.com/jhorlima",
       "role": "Developer"
     }
   ],
@@ -29,7 +46,7 @@
     "illuminate/database": "~5",
     "illuminate/pagination": "~5",
     "nesbot/carbon": "~1.20",
-    "symfony/var-dumper" : "~3"
+    "symfony/var-dumper": "~3"
   },
   "require-dev": {
     "phpunit/phpunit": "~4.0",

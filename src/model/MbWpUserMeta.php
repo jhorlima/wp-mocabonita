@@ -5,7 +5,7 @@ namespace MocaBonita\model;
 use MocaBonita\tools\eloquent\MbModel;
 
 /**
- * Main class of the MocaBonita UserMeta
+ * Eloquent model for the WordPress `usermeta` table.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

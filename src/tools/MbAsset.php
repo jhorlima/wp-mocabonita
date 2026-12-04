@@ -6,7 +6,9 @@ use MocaBonita\MocaBonita;
 
 /**
  *
- * Main class of the MocaBonita Asset
+ * Collection of CSS and JavaScript files to enqueue in WordPress.
+ *
+ * Assets can belong to WordPress as a whole, to the plugin (only on its pages), to a page or to a shortcode.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

@@ -4,7 +4,10 @@ namespace MocaBonita\tools;
 
 /**
  *
- * Main class of the MocaBonita Path
+ * Path and URL helpers for the current plugin.
+ *
+ * The plugin folder is detected from the location of the MocaBonita copy in the plugin's vendor folder, so
+ * MbPath assumes that the plugin's main file is "index.php".
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress

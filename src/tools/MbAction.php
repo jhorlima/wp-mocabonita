@@ -5,7 +5,11 @@ namespace MocaBonita\tools;
 use Illuminate\Support\Str;
 
 /**
- * Main class of the MocaBonita ActionPage
+ * An action of a MbPage.
+ *
+ * Actions are selected by the "action" query parameter (default: "index"). An action can return static data
+ * (setData()), run a closure (setCallback()) or call a controller method named "{camelCaseName}Action".
+ * Each action may require login, a capability, AJAX, an HTTP method or query parameters.
  *
  * @author    Jhordan Lima <jhorlima@icloud.com>
  * @category  WordPress
@@ -113,7 +117,7 @@ class MbAction
     public function getMbPage()
     {
         if (is_null($this->mbPage)) {
-            throw new MbException("Nenhuma página foi definida para essa ação!");
+            throw new MbException("No page has been set for this action!");
         }
 
         return $this->mbPage;
