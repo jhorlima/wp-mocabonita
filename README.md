@@ -232,7 +232,7 @@ on Packagist between 2017 and 2018. It became the subject of the author's underg
 > LIMA, Jhordan Cristhyan Pereira. *Framework Moça Bonita: proposta para melhoria de desenvolvimento de plugins
 > WordPress*. Monograph (Bachelor's degree in Information Systems), Centro Universitário UNDB, São Luís, 2019.
 >
-> Advisor: Prof. Allan Kássio Beckman Soares da Cruz. The thesis is listed among his supervisions on
+> Advisor: Prof. Allan Kássio Beckman Soares da Cruz. The thesis is listed among the advisor's supervisions on
 > [Escavador](https://www.escavador.com/sobre/6385916/allan-kassio-beckman-soares-da-cruz).
 
 The thesis ends with plans that were never carried out, and they are still a good starting point for anyone who
