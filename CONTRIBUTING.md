@@ -20,7 +20,10 @@ To try changes in a real plugin, point the plugin's `composer.json` to your clon
 }
 ```
 
-The [agenda-contatos](https://github.com/jhorlima/agenda-contatos) plugin is a good playground.
+The [agenda-contatos](https://github.com/jhorlima/agenda-contatos) plugin is a good playground. For a ready-made
+local environment, [tcc-exemplo](https://github.com/jhorlima/tcc-exemplo) starts WordPress, MySQL, phpMyAdmin and PHP 7
+with Xdebug through Docker Compose, with agenda-contatos installed (`docker-compose build && docker-compose up -d`,
+then open http://localhost).
 
 ## Guidelines
 
