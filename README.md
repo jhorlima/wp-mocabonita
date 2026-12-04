@@ -14,6 +14,7 @@ maintain.
 - [Documentation (guide)](docs/guide/README.md)
 - [API reference (phpDocumentor)](https://jhorlima.github.io/wp-mocabonita/)
 - [Example plugin: agenda-contatos](https://github.com/jhorlima/agenda-contatos), a contact book built with MocaBonita
+- [tcc-exemplo](https://github.com/jhorlima/tcc-exemplo): Docker environment from the thesis (WordPress, MySQL, phpMyAdmin, PHP 7 + Xdebug) running the example plugin, the quickest way to try MocaBonita
 - [Changelog](CHANGELOG.md) · [Roadmap and known issues](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ## Why MocaBonita?
@@ -219,7 +220,8 @@ So MocaBonita was designed around a few principles:
 
 The framework was put to the test at UEMA for a little over three months. Three existing
 institutional plugins were rebuilt with MocaBonita: holiday courses, the digital library and institutional e-mail.
-A Docker environment mirrored production for the test. Feedback from the university's developers became features of
+A Docker environment mirrored production for the test (a version of it is published as
+[tcc-exemplo](https://github.com/jhorlima/tcc-exemplo)). Feedback from the university's developers became features of
 the framework.
 
 ## History
