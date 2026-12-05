@@ -14,6 +14,7 @@ maintain.
 - [Documentation (guide)](docs/guide/README.md)
 - [API reference (phpDocumentor)](https://jhorlima.github.io/wp-mocabonita/)
 - [Example plugin: agenda-contatos](https://github.com/jhorlima/agenda-contatos), a contact book built with MocaBonita
+- [tcc-exemplo](https://github.com/jhorlima/tcc-exemplo): Docker environment from the thesis (WordPress, MySQL, phpMyAdmin, PHP 7 + Xdebug) running the example plugin, the quickest way to try MocaBonita
 - [Changelog](CHANGELOG.md) · [Roadmap and known issues](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ## Why MocaBonita?
@@ -219,7 +220,8 @@ So MocaBonita was designed around a few principles:
 
 The framework was put to the test at UEMA for a little over three months. Three existing
 institutional plugins were rebuilt with MocaBonita: holiday courses, the digital library and institutional e-mail.
-A Docker environment mirrored production for the test. Feedback from the university's developers became features of
+A Docker environment mirrored production for the test (a version of it is published as
+[tcc-exemplo](https://github.com/jhorlima/tcc-exemplo)). Feedback from the university's developers became features of
 the framework.
 
 ## History
@@ -229,6 +231,9 @@ on Packagist between 2017 and 2018. It became the subject of the author's underg
 
 > LIMA, Jhordan Cristhyan Pereira. *Framework Moça Bonita: proposta para melhoria de desenvolvimento de plugins
 > WordPress*. Monograph (Bachelor's degree in Information Systems), Centro Universitário UNDB, São Luís, 2019.
+>
+> Advisor: Prof. Allan Kássio Beckman Soares da Cruz. The thesis is listed among the advisor's supervisions on
+> [Escavador](https://www.escavador.com/sobre/6385916/allan-kassio-beckman-soares-da-cruz).
 
 The thesis ends with plans that were never carried out, and they are still a good starting point for anyone who
 picks the project up: rewrite the core for modern PHP, turn the framework into a standalone plugin so that several
